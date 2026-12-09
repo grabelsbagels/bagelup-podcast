@@ -61,10 +61,11 @@ CFG = {
     "voice_style": env("VOICE_STYLE", "relaxed, warm and unhurried, with a dry, friendly sense of humor, like two coworkers chatting in a cozy studio"),
     "host_a_style": env("HOST_A_STYLE", "a lower, mellow, easygoing man's voice with a wry, deadpan delivery"),
     "host_b_style": env("HOST_B_STYLE", "a warm, bright, good-natured woman's voice who laughs easily"),
-    "text_models": [m.strip() for m in env("TEXT_MODEL", "gemini-3.8-flash,gemini-3.6-flash,gemini-2.5-flash").split(",")],
+    "text_models": [m.strip() for m in env("TEXT_MODEL", "gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite").split(",")],
+    "pick_models": [m.strip() for m in env("PICK_MODEL", "gemini-3.5-flash-lite,gemini-3.8-flash").split(",")],
     "tts_models": [m.strip() for m in env("TTS_MODEL", "gemini-3.8-flash-tts,gemini-2.5-flash-preview-tts").split(",")],
-    "max_new": int(env("MAX_NEW_EMAILS", "2")),
-    "lookback_days": int(env("LOOKBACK_DAYS", "10")),
+    "max_new": int(env("MAX_NEW_EMAILS", "4")),
+    "lookback_days": int(env("LOOKBACK_DAYS", "3650")),
     "keep_episodes": int(env("KEEP_EPISODES", "30")),
     "max_article_chars": int(env("MAX_ARTICLE_CHARS", "12000")),
 }
@@ -230,7 +231,7 @@ def post_json(url, body, tries=6):
             err = f"HTTP {r.status_code}: {r.text[:400]}"
             if r.status_code in (400, 401, 403, 404):
                 raise RuntimeError(err)  # not worth retrying
-            if r.status_code == 429 and re.search(r"per ?day|PerDay|daily", r.text, re.I):
+            if r.status_code == 429 and re.search(r"per ?day|PerDay|daily|exceeded your current quota", r.text, re.I):
                 raise QuotaExhausted(err)
             m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
             if m:
@@ -253,9 +254,9 @@ def parse_json_text(text):
         raise
 
 
-def gemini_json(system, prompt):
-    last = None
-    for model in CFG["text_models"]:
+def gemini_json(system, prompt, models=None):
+    last, busy = None, 0
+    for model in (models or CFG["text_models"]):
         body = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -268,9 +269,11 @@ def gemini_json(system, prompt):
             return parse_json_text(text)
         except Exception as e:
             last = e
+            if isinstance(e, QuotaExhausted) or re.search(r"HTTP (429|503)", str(e)):
+                busy += 1
             log(f"    text model {model} failed: {str(e)[:200]}")
-    if isinstance(last, QuotaExhausted):
-        raise last
+    if busy:
+        raise QuotaExhausted(f"Gemini is at its free limit or overloaded right now: {str(last)[:150]}")
     raise RuntimeError(f"All text models failed: {last}")
 
 
@@ -312,7 +315,8 @@ LINKS:
 
 def pick_stories(subject, text, links):
     link_lines = "\n".join(f'[{l["id"]}] text="{l["anchor"]}" | context="{l["context"]}"' for l in links)
-    return gemini_json(PICK_SYSTEM, PICK_PROMPT.format(subject=subject, text=text, links=link_lines))
+    return gemini_json(PICK_SYSTEM, PICK_PROMPT.format(subject=subject, text=text, links=link_lines),
+                       models=CFG["pick_models"])
 
 
 def mailchimp_target(page):
@@ -822,7 +826,7 @@ def main():
         try:
             ep = process(msg, state, no_audio=args.no_audio)
         except QuotaExhausted as e:
-            log(f"  Gemini's free daily limit is used up ({str(e)[:120]}). Stopping; the next run will continue.")
+            log(f"  Gemini's free limit is used up or it's overloaded ({str(e)[:160]}). Stopping; the next run will continue.")
             break
         except Exception as e:
             log(f"  FAILED: {e}")
