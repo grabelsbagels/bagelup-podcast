@@ -687,8 +687,8 @@ def write_feed(state):
     <description>{x(CFG['show_description'])}</description>
     <language>en-us</language>
     <itunes:author>{x(CFG['show_title'])}</itunes:author>
-    <itunes:image href="{x(base + 'cover.png')}"/>
-    <image><url>{x(base + 'cover.png')}</url><title>{x(CFG['show_title'])}</title><link>{x(base)}</link></image>
+    <itunes:image href="{x(base + 'cover.jpg')}"/>
+    <image><url>{x(base + 'cover.jpg')}</url><title>{x(CFG['show_title'])}</title><link>{x(base)}</link></image>
     <itunes:category text="News"/>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
