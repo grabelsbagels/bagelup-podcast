@@ -62,4 +62,6 @@ jobs:
           git config user.name "podcast-bot"
           git config user.email "podcast-bot@users.noreply.github.com"
           git add -A docs state.json cache
-          git diff --cached --quiet || (git commit -m "New episode" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "New episode"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
