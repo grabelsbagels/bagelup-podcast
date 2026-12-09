@@ -101,12 +101,17 @@ def save_state(state):
 # ----------------------------------------------------------------------------- email
 
 def fetch_new_emails(state):
-    user = os.environ["FASTMAIL_USER"]
-    password = os.environ["FASTMAIL_APP_PASSWORD"]
+    user = os.environ["FASTMAIL_USER"].strip()
+    password = re.sub(r"\s+", "", os.environ["FASTMAIL_APP_PASSWORD"])  # app passwords never contain spaces
     since = (dt.date.today() - dt.timedelta(days=CFG["lookback_days"])).strftime("%d-%b-%Y")
     found = {}
     M = imaplib.IMAP4_SSL(CFG["imap_host"], 993)
-    M.login(user, password)
+    try:
+        M.login(user, password)
+    except imaplib.IMAP4.error as e:
+        raise SystemExit(
+            f"Fastmail rejected the login ({e}). Check that the FASTMAIL_USER secret is the address you "
+            f"sign in to Fastmail with, and that FASTMAIL_APP_PASSWORD is the app password with IMAP access.")
     try:
         for folder in CFG["folders"]:
             typ, _ = M.select(f'"{folder}"', readonly=True)
