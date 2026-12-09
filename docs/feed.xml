@@ -23,6 +23,7 @@
       <itunes:duration>0:37:15</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
       <itunes:episodeType>full</itunes:episodeType>
+      <itunes:image href="https://grabelsbagels.github.io/bagelup-podcast/cover.jpg"/>
     </item>
   </channel>
 </rss>
