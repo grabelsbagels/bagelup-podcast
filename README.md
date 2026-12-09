@@ -79,7 +79,7 @@ After this, it runs every morning on its own. New episodes show up in Apple Podc
 ## Troubleshooting
 - **Red X in Actions:** click the run, then **build**, then **Make episode** to see the message. Wrong secrets are the usual cause.
 - **"No new emails":** the script only looks back 10 days and only at the folders listed above. If a Fastmail rule moves the newsletter to another folder, add that folder name to `IMAP_FOLDERS`.
-- **Gemini voice errors:** if Google's voices fail, it falls back to free Microsoft voices for that part, so you still get an episode.
+- **Daily limit:** if Gemini's free daily limit runs out, the run stops cleanly and the next run picks up where it left off.
 - Emails are never marked read, moved or deleted. The script also never opens unsubscribe or preference links.
 
 ## Good to know

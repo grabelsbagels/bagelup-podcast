@@ -210,6 +210,10 @@ def api_key():
     return os.environ["GEMINI_API_KEY"]
 
 
+class QuotaExhausted(RuntimeError):
+    """The free tier's daily limit is used up. Try again tomorrow."""
+
+
 def post_json(url, body, tries=6):
     delay = 15
     for attempt in range(1, tries + 1):
@@ -223,6 +227,8 @@ def post_json(url, body, tries=6):
             err = f"HTTP {r.status_code}: {r.text[:400]}"
             if r.status_code in (400, 401, 403, 404):
                 raise RuntimeError(err)  # not worth retrying
+            if r.status_code == 429 and re.search(r"per ?day|PerDay|daily", r.text, re.I):
+                raise QuotaExhausted(err)
             m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
             if m:
                 delay = max(delay, int(m.group(1)) + 2)
@@ -260,6 +266,8 @@ def gemini_json(system, prompt):
         except Exception as e:
             last = e
             log(f"    text model {model} failed: {str(e)[:200]}")
+    if isinstance(last, QuotaExhausted):
+        raise last
     raise RuntimeError(f"All text models failed: {last}")
 
 
@@ -304,6 +312,19 @@ def pick_stories(subject, text, links):
     return gemini_json(PICK_SYSTEM, PICK_PROMPT.format(subject=subject, text=text, links=link_lines))
 
 
+def mailchimp_target(page):
+    """Mailchimp sometimes shows a page instead of redirecting. Find the real destination in it."""
+    for pat in (r'http-equiv=["\']?refresh["\']?[^>]*url=([^"\'>\s]+)',
+                r'(?:window\.)?location(?:\.href)?\s*=\s*["\']([^"\']+)',
+                r'href=["\'](https?://(?![^"\']*list-manage\.com)[^"\']+)'):
+        m = re.search(pat, page or "", re.I)
+        if m:
+            target = html.unescape(m.group(1))
+            if target.startswith("http") and not NEVER_FOLLOW.search(target):
+                return target
+    return None
+
+
 def fetch_article(urls):
     import trafilatura
 
@@ -311,11 +332,29 @@ def fetch_article(urls):
     for url in urls:
         try:
             r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"},
-                             timeout=30, allow_redirects=True)
+                             timeout=45, allow_redirects=True)
         except requests.RequestException as e:
             log(f"      fetch failed: {e}")
             continue
         final = r.url
+        if "list-manage.com" in urlparse(final).netloc:
+            target = mailchimp_target(r.text)
+            if not target:
+                time.sleep(3)
+                try:
+                    r = requests.get(url, headers={"User-Agent": UA}, timeout=45, allow_redirects=True)
+                    final = r.url
+                    target = mailchimp_target(r.text) if "list-manage.com" in urlparse(final).netloc else None
+                except requests.RequestException:
+                    target = None
+            if target:
+                try:
+                    r = requests.get(target, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"},
+                                     timeout=45, allow_redirects=True)
+                    final = r.url
+                except requests.RequestException as e:
+                    log(f"      fetch failed: {e}")
+                    continue
         if NEVER_FOLLOW.search(final):
             continue
         domain = urlparse(final).netloc.lower()
@@ -338,46 +377,94 @@ def fetch_article(urls):
 # ----------------------------------------------------------------------------- script
 
 SCRIPT_SYSTEM = """You write scripts for a two-host conversational podcast. The hosts are {a} and {b}.
-They are warm, curious and natural, like two friends who know the food business, talking through the week's news.
+They are warm, curious and natural, like two friends who know the food business, digging into the week's news.
 
 Rules:
-- Cover EVERY story provided, in a sensible order, using the full article text for real detail: who, where, what happened, numbers, quotes worth paraphrasing, and why it matters.
+- Go deep. Use the full article text for real detail: who, where, what happened, the backstory, numbers,
+  notable things people said (paraphrased), what's on the menu, prices, plans, and why it matters.
 - {listener}
-  Where it fits naturally, the hosts can note what a story might mean for a small bagel maker. Do not overdo it.
+  Where it fits naturally, the hosts can talk about what a story might mean for a small bagel maker.
 - Name the outlet that reported each story.
-- Use only facts found in the material provided. Do not invent details. If an article could not be read, say briefly that you only have the newsletter's summary and keep that story short.
+- Use only facts found in the material provided. Do not invent details or fill gaps from general knowledge.
+  If an article could not be read, say briefly that you only have the newsletter's summary and keep that story short.
 - Skip anything that is an ad, sponsor or promotion.
 - Written for the ear: no markdown, no lists, no URLs, no stage directions, no sound effects, no speaker labels inside the text.
-- Real back-and-forth: short turns, reactions, follow-up questions. Avoid both hosts saying the same thing.
-- Open with a short welcome and a preview of the episode. End with a quick sign-off.
-- Length: "main" stories get about 150 to 300 words each depending on how much there is to say. "brief" stories get about 40 to 100 words each and can be grouped into a lively rapid-fire segment (for example openings and closings). Total under 6000 words.
+- Real back-and-forth: short turns, reactions, follow-up questions, the occasional light joke. Avoid both hosts repeating each other.
+- Length matters: hit the word target given in the request. Do not summarize several stories in one breath.
 
 Return JSON only, in this shape:
 {{"title": "episode title", "description": "two or three sentence episode summary", "turns": [{{"speaker": "A", "text": "..."}}, {{"speaker": "B", "text": "..."}}]}}
 Speaker "A" is {a}. Speaker "B" is {b}."""
 
+WORDS_MAIN = 450      # target words for a story with a readable article
+WORDS_BRIEF = 150     # target words for a short item (openings, closings)
+WORDS_NO_TEXT = 60    # target words when only the newsletter blurb is available
+SEGMENT_STORIES = 4   # stories per writing pass (keeps each pass detailed)
+
+
+def story_words(story, art):
+    if len(art["text"]) < 600:
+        return WORDS_NO_TEXT
+    return WORDS_MAIN if story.get("weight", "main") == "main" else WORDS_BRIEF
+
 
 def write_script(subject, picked, articles):
-    blocks = []
-    for i, (story, art) in enumerate(zip(picked["stories"], articles), 1):
-        limit = CFG["max_article_chars"] if story.get("weight", "main") == "main" else 3000
-        body = art["text"][:limit] if art["text"] else f"(Article text unavailable: {art['note']}.)"
-        blocks.append(
-            f"STORY {i} ({story.get('weight', 'main')}): {story.get('headline', '')}\n"
-            f"Outlet: {story.get('outlet', '')}\n"
-            f"Newsletter summary: {story.get('newsletter_summary', '')}\n"
-            f"Article text:\n{body}\n")
-    quick = picked.get("quick_hits", "").strip()
-    prompt = (f"Newsletter subject: {subject}\nSuggested episode title: {picked.get('episode_title', '')}\n\n"
-              + "\n-----\n".join(blocks)
-              + (f"\n-----\nQUICK HITS (mention briefly near the end):\n{quick}\n" if quick else ""))
+    pairs = list(zip(picked["stories"], articles))
+    # Stories with real article text first within each weight, so segments flow from big news to small items.
+    mains = [p for p in pairs if p[0].get("weight", "main") == "main"]
+    briefs = [p for p in pairs if p[0].get("weight", "main") != "main"]
+    ordered = mains + briefs
+    segments = [ordered[i:i + SEGMENT_STORIES] for i in range(0, len(ordered), SEGMENT_STORIES)] or [[]]
     system = SCRIPT_SYSTEM.format(a=CFG["host_a"], b=CFG["host_b"], listener=CFG["listener_note"])
-    script = gemini_json(system, prompt)
-    turns = [t for t in script.get("turns", []) if str(t.get("text", "")).strip()]
-    if not turns:
-        raise RuntimeError("Script came back empty")
-    script["turns"] = turns
-    return script
+    overview = "\n".join(f"- {s.get('headline', '')}" for s, _ in ordered)
+    quick = picked.get("quick_hits", "").strip()
+
+    all_turns, title, description = [], "", ""
+    for n, seg in enumerate(segments, 1):
+        first, last = n == 1, n == len(segments)
+        blocks, target = [], 0
+        for i, (story, art) in enumerate(seg, 1):
+            limit = CFG["max_article_chars"] if story.get("weight", "main") == "main" else 4000
+            body = art["text"][:limit] if art["text"] else f"(Article text unavailable: {art['note']}.)"
+            words = story_words(story, art)
+            target += words
+            blocks.append(f"STORY {i} (about {words} words): {story.get('headline', '')}\n"
+                          f"Outlet: {story.get('outlet', '')}\n"
+                          f"Newsletter summary: {story.get('newsletter_summary', '')}\n"
+                          f"Article text:\n{body}\n")
+        if first:
+            target += 120
+        if last:
+            target += 80 + (120 if quick else 0)
+        where = []
+        if first:
+            where.append("This is the START of the episode: open with a short, friendly welcome and a quick preview of the whole episode (all stories listed below), then cover this segment's stories.")
+        else:
+            prev = " ".join(f"{speaker_name(t)}: {t['text']}" for t in all_turns[-2:])
+            where.append(f"This is segment {n} of {len(segments)}, continuing an episode already in progress. "
+                         f"Do NOT welcome listeners again. Pick up naturally from where the conversation left off. Last lines were: {prev}")
+        if last:
+            where.append("This is the END of the episode: after this segment's stories"
+                         + (", run through the quick hits below" if quick else "")
+                         + ", wrap up with a short sign-off.")
+        else:
+            where.append("Do not sign off. End with a natural transition toward the next stories.")
+        prompt = (f"Newsletter subject: {subject}\n"
+                  f"Suggested episode title: {picked.get('episode_title', '')}\n"
+                  f"All stories in this episode:\n{overview}\n\n"
+                  + "\n".join(where)
+                  + f"\n\nWORD TARGET for this segment: about {target} words in total.\n\n"
+                  + "\n-----\n".join(blocks)
+                  + (f"\n-----\nQUICK HITS:\n{quick}\n" if (last and quick) else ""))
+        log(f"    writing segment {n}/{len(segments)} (~{target} words)")
+        part = gemini_json(system, prompt)
+        turns = [t for t in part.get("turns", []) if str(t.get("text", "")).strip()]
+        if not turns:
+            raise RuntimeError(f"Script segment {n} came back empty")
+        all_turns += turns
+        if first:
+            title, description = part.get("title", ""), part.get("description", "")
+    return {"title": title, "description": description, "turns": all_turns}
 
 
 # ----------------------------------------------------------------------------- audio
@@ -389,7 +476,7 @@ def speaker_name(turn):
     return CFG["host_a"] if str(turn.get("speaker", "A")).upper().startswith("A") else CFG["host_b"]
 
 
-def chunk_turns(turns, max_chars=2800):
+def chunk_turns(turns, max_chars=4000):
     chunks, cur, size = [], [], 0
     for t in turns:
         n = len(t["text"])
@@ -500,16 +587,22 @@ def synthesize(turns):
     pcm = b""
     for i, chunk in enumerate(chunks, 1):
         log(f"    audio part {i}/{len(chunks)}")
-        audio, errors = None, []
+        audio, errors, quota_hits = None, [], 0
         for model in CFG["tts_models"]:
             for fn in (tts_interactions, tts_generate_content):
                 try:
                     audio = fn(model, chunk)
                     break
+                except QuotaExhausted as e:
+                    quota_hits += 1
+                    errors.append(f"{model}/{fn.__name__}: daily limit reached")
+                    break  # same model, same quota; try the next model
                 except Exception as e:
                     errors.append(f"{model}/{fn.__name__}: {str(e)[:150]}")
             if audio:
                 break
+        if not audio and quota_hits:
+            raise QuotaExhausted("All Gemini voice models are at their daily free limit")
         if not audio:
             for e in errors:
                 log(f"      {e}")
@@ -607,9 +700,24 @@ def prune(state):
 
 # ----------------------------------------------------------------------------- main
 
+CACHE = ROOT / "cache"
+
+
+def cache_path(msg):
+    import hashlib
+    key = (msg.get("Message-ID") or msg.get("Subject") or "").strip()
+    return CACHE / (hashlib.sha1(key.encode()).hexdigest()[:16] + ".json")
+
+
 def process(msg, state, no_audio=False):
     subject = str(msg.get("Subject", "")).strip()
     log(f"\n=== {subject}")
+    cached = cache_path(msg)
+    if cached.exists() and not no_audio:
+        log("  using the script saved from an earlier attempt")
+        saved = json.loads(cached.read_text())
+        return make_episode(msg, subject, saved["script"], saved["stories"], saved.get("episode_title", ""))
+
     text, links = parse_newsletter(msg)
     log(f"  {len(links)} links found")
 
@@ -636,7 +744,16 @@ def process(msg, state, no_audio=False):
 
     script = write_script(subject, picked, articles)
     log(f"  script: {len(script['turns'])} turns, {sum(len(t['text'].split()) for t in script['turns'])} words")
+    stories_meta = [{"headline": s.get("headline", ""), "outlet": s.get("outlet", ""), "url": a["url"]}
+                    for s, a in zip(stories, articles)]
+    if not no_audio:
+        CACHE.mkdir(exist_ok=True)
+        cached.write_text(json.dumps({"script": script, "stories": stories_meta,
+                                      "episode_title": picked.get("episode_title", "")}, indent=1))
+    return make_episode(msg, subject, script, stories_meta, picked.get("episode_title", ""), no_audio)
 
+
+def make_episode(msg, subject, script, stories_meta, episode_title, no_audio=False):
     when = msg_date(msg).astimezone(dt.timezone.utc)
     slug = re.sub(r"[^a-z0-9]+", "-", (script.get("title") or subject).lower()).strip("-")[:50]
     fname = f"{when:%Y-%m-%d}-{slug}.mp3"
@@ -652,15 +769,14 @@ def process(msg, state, no_audio=False):
     seconds = encode_mp3(pcm, EPISODES / fname)
     log(f"  audio: {fmt_duration(seconds)}")
     return {
-        "title": script.get("title") or picked.get("episode_title") or subject,
+        "title": script.get("title") or episode_title or subject,
         "description": script.get("description", ""),
         "file": fname,
         "bytes": (EPISODES / fname).stat().st_size,
         "seconds": seconds,
         "published": when.isoformat(),
         "guid": (msg.get("Message-ID") or fname).strip(),
-        "stories": [{"headline": s.get("headline", ""), "outlet": s.get("outlet", ""), "url": a["url"]}
-                    for s, a in zip(stories, articles)],
+        "stories": stories_meta,
     }
 
 
@@ -693,6 +809,9 @@ def main():
         mid = (msg.get("Message-ID") or "").strip()
         try:
             ep = process(msg, state, no_audio=args.no_audio)
+        except QuotaExhausted as e:
+            log(f"  Gemini's free daily limit is used up ({str(e)[:120]}). Stopping; the next run will continue.")
+            break
         except Exception as e:
             log(f"  FAILED: {e}")
             state["failures"][mid] = state["failures"].get(mid, 0) + 1
@@ -705,6 +824,7 @@ def main():
             continue
         if ep:
             state["episodes"].append(ep)
+            cache_path(msg).unlink(missing_ok=True)
         state["processed"].append(mid)
         state["failures"].pop(mid, None)
         changed = True
