@@ -4,6 +4,13 @@ on:
   schedule:
     - cron: "17 13 * * *"   # every day at 8:17 AM Eastern (exits quickly if there's no new email)
   workflow_dispatch:         # adds a "Run workflow" button for running it by hand
+    inputs:
+      lookback_days:
+        description: "How many days back to look for newsletters"
+        default: "10"
+      max_emails:
+        description: "Most newsletters to turn into episodes this run"
+        default: "2"
 
 permissions:
   contents: write
@@ -15,11 +22,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -43,11 +50,13 @@ jobs:
           LISTENER_NOTE: ${{ vars.LISTENER_NOTE }}
           NEWSLETTER_SENDER: ${{ vars.NEWSLETTER_SENDER }}
           IMAP_FOLDERS: ${{ vars.IMAP_FOLDERS }}
+          LOOKBACK_DAYS: ${{ inputs.lookback_days }}
+          MAX_NEW_EMAILS: ${{ inputs.max_emails }}
         run: python podcast.py
 
       - name: Publish
         run: |
           git config user.name "podcast-bot"
           git config user.email "podcast-bot@users.noreply.github.com"
-          git add -A docs state.json
+          git add -A docs state.json cache
           git diff --cached --quiet || (git commit -m "New episode" && git push)
