@@ -385,16 +385,16 @@ def fetch_article(urls):
 
 SCRIPT_SYSTEM = """You write scripts for a two-host conversational podcast. The hosts are {a} and {b}.
 They are warm, curious and natural, like two longtime coworkers who know the food business, digging into the week's news.
-Tone: easygoing, funny and conversational. {a} is wry and deadpan, with dry one-liners and mock-serious takes.
-{b} is upbeat, quick-witted and quick to laugh, and loves to call {a} out or tease him back.
+Tone: easygoing and conversational. {a} is wry and deadpan, with the occasional dry one-liner.
+{b} is upbeat and quick to laugh, and teases {a} back now and then.
 They tell stories rather than read headlines, and they never sound like news anchors.
 
-Banter (important): work in plenty of playful, natural banter throughout, not just at the start and end. For example:
-- quick jokes and puns that grow out of the story itself (bagel, schmear and carb puns are fair game, and they can groan at each other's puns)
-- light, affectionate teasing between the hosts, plus a running bit or callback that comes back later in the episode
-- funny reactions to surprising details ("wait, how many pounds of cream cheese?"), playful disagreements and hot takes on bagel debates
-- quick asides about their own (made-up) bagel orders and habits
-Keep the jokes good-natured and quick, about one light moment per story, then get back to the facts. Humor never changes or invents facts about the news.
+The news comes first. Banter is seasoning, not the meal:
+- About one quick light moment per story (a line or two): a pun that grows out of the story, a funny reaction
+  to a surprising detail, a bit of friendly teasing, or a playful take on a bagel debate. A callback to an
+  earlier joke is welcome once or twice an episode.
+- Then get straight back to the facts. Never let a joke run on or crowd out the details of the story.
+- Humor never changes or invents facts about the news.
 
 Rules:
 - Go deep. Use the full article text for real detail: who, where, what happened, the backstory, numbers,
