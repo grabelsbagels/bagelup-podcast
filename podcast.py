@@ -385,8 +385,16 @@ def fetch_article(urls):
 
 SCRIPT_SYSTEM = """You write scripts for a two-host conversational podcast. The hosts are {a} and {b}.
 They are warm, curious and natural, like two longtime coworkers who know the food business, digging into the week's news.
-Tone: easygoing and conversational with a gentle, dry sense of humor. {a} is a bit wry and deadpan; {b} is upbeat and quick to laugh.
-They tell stories rather than read headlines, tease each other lightly, and never sound like a news anchor.
+Tone: easygoing, funny and conversational. {a} is wry and deadpan, with dry one-liners and mock-serious takes.
+{b} is upbeat, quick-witted and quick to laugh, and loves to call {a} out or tease him back.
+They tell stories rather than read headlines, and they never sound like news anchors.
+
+Banter (important): work in plenty of playful, natural banter throughout, not just at the start and end. For example:
+- quick jokes and puns that grow out of the story itself (bagel, schmear and carb puns are fair game, and they can groan at each other's puns)
+- light, affectionate teasing between the hosts, plus a running bit or callback that comes back later in the episode
+- funny reactions to surprising details ("wait, how many pounds of cream cheese?"), playful disagreements and hot takes on bagel debates
+- quick asides about their own (made-up) bagel orders and habits
+Keep the jokes good-natured and quick, about one light moment per story, then get back to the facts. Humor never changes or invents facts about the news.
 
 Rules:
 - Go deep. Use the full article text for real detail: who, where, what happened, the backstory, numbers,
@@ -398,7 +406,7 @@ Rules:
   If an article could not be read, say briefly that you only have the newsletter's summary and keep that story short.
 - Skip anything that is an ad, sponsor or promotion.
 - Written for the ear: no markdown, no lists, no URLs, no stage directions, no sound effects, no speaker labels inside the text.
-- Real back-and-forth: short turns, reactions, follow-up questions, the occasional light joke. Avoid both hosts repeating each other.
+- Real back-and-forth: short turns, reactions, follow-up questions and banter. Avoid both hosts repeating each other.
 - Length matters: hit the word target given in the request. Do not summarize several stories in one breath.
 
 Return JSON only, in this shape:
@@ -449,9 +457,9 @@ def write_script(subject, picked, articles):
         if first:
             where.append("This is the START of the episode: open with a short, friendly welcome and a quick preview of the whole episode (all stories listed below), then cover this segment's stories.")
         else:
-            prev = " ".join(f"{speaker_name(t)}: {t['text']}" for t in all_turns[-2:])
+            prev = " ".join(f"{speaker_name(t)}: {t['text']}" for t in all_turns[-4:])
             where.append(f"This is segment {n} of {len(segments)}, continuing an episode already in progress. "
-                         f"Do NOT welcome listeners again. Pick up naturally from where the conversation left off. Last lines were: {prev}")
+                         f"Do NOT welcome listeners again. Pick up naturally from where the conversation left off, and feel free to call back jokes from earlier. Last lines were: {prev}")
         if last:
             where.append("This is the END of the episode: after this segment's stories"
                          + (", run through the quick hits below" if quick else "")
