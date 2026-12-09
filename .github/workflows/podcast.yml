@@ -48,6 +48,9 @@ jobs:
           HOST_A_VOICE: ${{ vars.HOST_A_VOICE }}
           HOST_B_VOICE: ${{ vars.HOST_B_VOICE }}
           LISTENER_NOTE: ${{ vars.LISTENER_NOTE }}
+          VOICE_STYLE: ${{ vars.VOICE_STYLE }}
+          HOST_A_STYLE: ${{ vars.HOST_A_STYLE }}
+          HOST_B_STYLE: ${{ vars.HOST_B_STYLE }}
           NEWSLETTER_SENDER: ${{ vars.NEWSLETTER_SENDER }}
           IMAP_FOLDERS: ${{ vars.IMAP_FOLDERS }}
           LOOKBACK_DAYS: ${{ inputs.lookback_days }}

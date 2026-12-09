@@ -56,8 +56,11 @@ CFG = {
     "listener_note": env("LISTENER_NOTE", "The listener runs a small-batch wholesale bagel business and listens for industry news, trends and ideas."),
     "host_a": env("HOST_A_NAME", "Ben"),
     "host_b": env("HOST_B_NAME", "Maya"),
-    "voice_a": env("HOST_A_VOICE", "Puck"),
-    "voice_b": env("HOST_B_VOICE", "Aoede"),
+    "voice_a": env("HOST_A_VOICE", "Charon"),
+    "voice_b": env("HOST_B_VOICE", "Sulafat"),
+    "voice_style": env("VOICE_STYLE", "relaxed, warm and unhurried, with a dry, friendly sense of humor, like two coworkers chatting in a cozy studio"),
+    "host_a_style": env("HOST_A_STYLE", "a lower, mellow, easygoing man's voice with a wry, deadpan delivery"),
+    "host_b_style": env("HOST_B_STYLE", "a warm, bright, good-natured woman's voice who laughs easily"),
     "text_models": [m.strip() for m in env("TEXT_MODEL", "gemini-3.8-flash,gemini-3.6-flash,gemini-2.5-flash").split(",")],
     "tts_models": [m.strip() for m in env("TTS_MODEL", "gemini-3.8-flash-tts,gemini-2.5-flash-preview-tts").split(",")],
     "max_new": int(env("MAX_NEW_EMAILS", "2")),
@@ -377,7 +380,9 @@ def fetch_article(urls):
 # ----------------------------------------------------------------------------- script
 
 SCRIPT_SYSTEM = """You write scripts for a two-host conversational podcast. The hosts are {a} and {b}.
-They are warm, curious and natural, like two friends who know the food business, digging into the week's news.
+They are warm, curious and natural, like two longtime coworkers who know the food business, digging into the week's news.
+Tone: easygoing and conversational with a gentle, dry sense of humor. {a} is a bit wry and deadpan; {b} is upbeat and quick to laugh.
+They tell stories rather than read headlines, tease each other lightly, and never sound like a news anchor.
 
 Rules:
 - Go deep. Use the full article text for real detail: who, where, what happened, the backstory, numbers,
@@ -476,6 +481,11 @@ def speaker_name(turn):
     return CFG["host_a"] if str(turn.get("speaker", "A")).upper().startswith("A") else CFG["host_b"]
 
 
+def speaker_style(turn):
+    who = CFG["host_a_style"] if speaker_name(turn) == CFG["host_a"] else CFG["host_b_style"]
+    return f"{CFG['voice_style']}; {who}"
+
+
 def chunk_turns(turns, max_chars=4000):
     chunks, cur, size = [], [], 0
     for t in turns:
@@ -523,7 +533,8 @@ def _bytes_io(b):
 
 def tts_interactions(model, chunk):
     content = [{"type": "text", "text": t["text"],
-                "annotations": [{"type": "speech_metadata", "speaker": speaker_name(t)}]} for t in chunk]
+                "annotations": [{"type": "speech_metadata", "speaker": speaker_name(t), "style": speaker_style(t)}]}
+               for t in chunk]
     body = {
         "model": model,
         "input": [{"type": "user_input", "content": content}],
@@ -542,8 +553,8 @@ def tts_interactions(model, chunk):
 
 def tts_generate_content(model, chunk):
     lines = "\n".join(f"{speaker_name(t)}: {t['text']}" for t in chunk)
-    prompt = (f"Read this as a relaxed, friendly podcast conversation between {CFG['host_a']} and {CFG['host_b']}:\n\n"
-              + lines)
+    prompt = (f"Read this podcast conversation between {CFG['host_a']} and {CFG['host_b']}. Overall tone: {CFG['voice_style']}. "
+              f"{CFG['host_a']} is {CFG['host_a_style']}. {CFG['host_b']} is {CFG['host_b_style']}.\n\n" + lines)
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
