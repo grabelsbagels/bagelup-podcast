@@ -25,5 +25,17 @@
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:image href="https://grabelsbagels.github.io/bagelup-podcast/cover.jpg"/>
     </item>
+    <item>
+      <title>The Winners of BagelFest 2026</title>
+      <description><![CDATA[<p>Ben and Maya break down the champions from BagelFest 2026 at Citi Field, analyzing the top bagels, standout sandwiches, and innovative schmears shaping the industry.</p><ul><li><a href="https://www.bagelfest.com/?mc_cid=aca266bb9b&amp;mc_eid=c0a02645ca">The Winners of BagelFest 2026</a> (BagelFest)</li></ul>]]></description>
+      <itunes:summary>Ben and Maya break down the champions from BagelFest 2026 at Citi Field, analyzing the top bagels, standout sandwiches, and innovative schmears shaping the industry.</itunes:summary>
+      <pubDate>Mon, 16 Nov 2026 04:01:13 +0000</pubDate>
+      <guid isPermaLink="false">&lt;dfd960e27f30c5a0669dd23b1.c0a02645ca.20261116040057.aca266bb9b.262153a1@mail84.atl261.mcdlv.net&gt;</guid>
+      <enclosure url="https://grabelsbagels.github.io/bagelup-podcast/episodes/2026-11-16-the-winners-of-bagelfest-2026.mp3" length="2170220" type="audio/mpeg"/>
+      <itunes:duration>0:04:31</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:image href="https://grabelsbagels.github.io/bagelup-podcast/cover.jpg"/>
+    </item>
   </channel>
 </rss>
