@@ -59,7 +59,7 @@ CFG = {
     "voice_a": env("HOST_A_VOICE", "Puck"),
     "voice_b": env("HOST_B_VOICE", "Sulafat"),
     "voice_style": env("VOICE_STYLE", "natural, upbeat conversational podcast pace, warm and friendly, never slow or drawn out"),
-    "host_a_style": env("HOST_A_STYLE", "a lower, mellow, easygoing man's voice with a wry, deadpan delivery"),
+    "host_a_style": env("HOST_A_STYLE", "a friendly man's voice, just slightly lower and fuller than usual, speaking at a normal lively pace"),
     "host_b_style": env("HOST_B_STYLE", "a warm, bright, good-natured woman's voice who laughs easily"),
     "text_models": [m.strip() for m in env("TEXT_MODEL", "gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite").split(",")],
     "pick_models": [m.strip() for m in env("PICK_MODEL", "gemini-3.5-flash-lite,gemini-3.8-flash").split(",")],
