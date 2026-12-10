@@ -71,7 +71,7 @@ After this, it runs every morning on its own. New episodes show up in Apple Podc
 |---|---|---|
 | `SHOW_TITLE` | Podcast name | BagelUp Briefing |
 | `HOST_A_NAME`, `HOST_B_NAME` | Host names | Ben, Maya |
-| `HOST_A_VOICE`, `HOST_B_VOICE` | Gemini voices (for example Charon, Algenib, Orus, Umbriel, Sulafat, Achernar, Kore) | Puck, Sulafat |
+| `HOST_A_VOICE`, `HOST_B_VOICE` | Gemini voices (for example Charon, Algenib, Orus, Umbriel, Sulafat, Achernar, Kore) | Puck, Aoede |
 | `LISTENER_NOTE` | Tells the hosts who's listening, so they can relate stories to you | small-batch wholesale bagel business |
 | `VOICE_STYLE`, `HOST_A_STYLE`, `HOST_B_STYLE` | How the voices should sound, in plain English | relaxed and warm, with dry humor |
 | `NEWSLETTER_SENDER` | Which sender to turn into episodes | sam@bagelup.com |

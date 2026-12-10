@@ -57,7 +57,7 @@ CFG = {
     "host_a": env("HOST_A_NAME", "Ben"),
     "host_b": env("HOST_B_NAME", "Maya"),
     "voice_a": env("HOST_A_VOICE", "Puck"),
-    "voice_b": env("HOST_B_VOICE", "Sulafat"),
+    "voice_b": env("HOST_B_VOICE", "Aoede"),
     "voice_style": env("VOICE_STYLE", "natural, upbeat conversational podcast pace, warm and friendly, never slow or drawn out"),
     "host_a_style": env("HOST_A_STYLE", "a friendly man's voice, just slightly lower and fuller than usual, speaking at a normal lively pace"),
     "host_b_style": env("HOST_B_STYLE", "a warm, bright, good-natured woman's voice who laughs easily"),
