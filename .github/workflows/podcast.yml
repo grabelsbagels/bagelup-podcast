@@ -2,7 +2,8 @@ name: Build podcast
 
 on:
   schedule:
-    - cron: "17 13 * * *"   # every day at 8:17 AM Eastern (exits quickly if there's no new email)
+    - cron: "41 12 * * *"   # about 7:41 AM Eastern
+    - cron: "41 20 * * *"   # about 3:41 PM Eastern (backup in case GitHub skips the morning run)
   workflow_dispatch:         # adds a "Run workflow" button for running it by hand
     inputs:
       lookback_days:
