@@ -407,7 +407,9 @@ Rules:
 - Skip anything that is an ad, sponsor or promotion.
 - Written for the ear: no markdown, no lists, no URLs, no stage directions, no sound effects, no speaker labels inside the text.
 - Real back-and-forth: short turns, reactions, follow-up questions and banter. Avoid both hosts repeating each other.
-- Length matters: hit the word target given in the request. Do not summarize several stories in one breath.
+- Length: the word targets are a ceiling for stories with rich articles, not a quota. Spend the words on real
+  details from the article. If a story has less to say, keep it shorter. Never pad, repeat points, or stretch
+  with filler chatter to reach a length. Also do not rush several stories into one breath.
 
 Return JSON only, in this shape:
 {{"title": "episode title", "description": "two or three sentence episode summary", "turns": [{{"speaker": "A", "text": "..."}}, {{"speaker": "B", "text": "..."}}]}}
