@@ -58,9 +58,9 @@ CFG = {
     "host_b": env("HOST_B_NAME", "Maya"),
     "voice_a": env("HOST_A_VOICE", "Puck"),
     "voice_b": env("HOST_B_VOICE", "Aoede"),
-    "voice_style": env("VOICE_STYLE", "natural, upbeat conversational podcast pace, warm and friendly, never slow or drawn out"),
-    "host_a_style": env("HOST_A_STYLE", "a friendly man's voice, just slightly lower and fuller than usual, speaking at a normal lively pace"),
-    "host_b_style": env("HOST_B_STYLE", "a warm, bright, good-natured woman's voice who laughs easily"),
+    "voice_style": env("VOICE_STYLE", "a relaxed, friendly podcast conversation at a natural pace"),
+    "host_a_style": env("HOST_A_STYLE", "a grown man in his early 40s: mature, grounded and self-assured, with a warm, steady, slightly lower voice. Same natural pace and friendly energy, not slow and not deep or booming"),
+    "host_b_style": env("HOST_B_STYLE", "her natural voice"),
     "text_models": [m.strip() for m in env("TEXT_MODEL", "gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite").split(",")],
     "pick_models": [m.strip() for m in env("PICK_MODEL", "gemini-3.5-flash-lite,gemini-3.8-flash").split(",")],
     "tts_models": [m.strip() for m in env("TTS_MODEL", "gemini-3.8-flash-tts,gemini-2.5-flash-preview-tts").split(",")],
@@ -780,7 +780,10 @@ def process(msg, state, no_audio=False):
 def make_episode(msg, subject, script, stories_meta, episode_title, no_audio=False):
     when = msg_date(msg).astimezone(dt.timezone.utc)
     slug = re.sub(r"[^a-z0-9]+", "-", (script.get("title") or subject).lower()).strip("-")[:50]
-    fname = f"{when:%Y-%m-%d}-{slug}.mp3"
+    import hashlib
+    tag = hashlib.sha1("|".join([CFG["voice_a"], CFG["voice_b"], CFG["voice_style"], CFG["host_a_style"],
+                                 CFG["host_b_style"]]).encode()).hexdigest()[:6]
+    fname = f"{when:%Y-%m-%d}-{slug}-{tag}.mp3"
 
     if no_audio:
         out = ROOT / "out"
@@ -799,7 +802,7 @@ def make_episode(msg, subject, script, stories_meta, episode_title, no_audio=Fal
         "bytes": (EPISODES / fname).stat().st_size,
         "seconds": seconds,
         "published": when.isoformat(),
-        "guid": (msg.get("Message-ID") or fname).strip(),
+        "guid": f"{(msg.get('Message-ID') or '').strip()}#{tag}",
         "stories": stories_meta,
     }
 
