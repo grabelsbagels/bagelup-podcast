@@ -415,9 +415,9 @@ Return JSON only, in this shape:
 {{"title": "episode title", "description": "two or three sentence episode summary", "turns": [{{"speaker": "A", "text": "..."}}, {{"speaker": "B", "text": "..."}}]}}
 Speaker "A" is {a}. Speaker "B" is {b}."""
 
-WORDS_MAIN = 450      # target words for a story with a readable article
-WORDS_BRIEF = 150     # target words for a short item (openings, closings)
-WORDS_NO_TEXT = 60    # target words when only the newsletter blurb is available
+WORDS_MAIN = 300      # target words for a story with a readable article
+WORDS_BRIEF = 90      # target words for a short item (openings, closings)
+WORDS_NO_TEXT = 40    # target words when only the newsletter blurb is available
 SEGMENT_STORIES = 4   # stories per writing pass (keeps each pass detailed)
 
 
