@@ -21,10 +21,125 @@
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260728140917.4f6ad5381f.9f920036@mail37.suw151.rsgsv.net>",
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260804183121.6715405157.ac964277@mail172.sea51.mcsv.net>",
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260817160215.0c9ae585a6.06f0dac3@mail37.suw151.rsgsv.net>",
-    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260825181545.3149bca075.ffbf2402@mail172.sea51.mcsv.net>"
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260825181545.3149bca075.ffbf2402@mail172.sea51.mcsv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260610150045.47cada20ab.d707b59c@mail37.suw151.rsgsv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260622200043.31534357ed.5a351cee@mail172.sea51.mcsv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260623180023.e05825a025.eaf824c2@mail172.sea51.mcsv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260707190103.bdb9adadb6.82ff4c2b@mail172.sea51.mcsv.net>"
   ],
   "failures": {},
   "episodes": [
+    {
+      "title": "The Bagel Boom, Cultural Identity, and Industry News",
+      "description": "Ben and Maya kick off the episode exploring bagel culture debates, paywalled aficionado sightings, and the big-money invasion facing Chicago's independent bagel makers.",
+      "file": "2026-07-07-the-bagel-boom-cultural-identity-and-industry-news-1ef1d2.mp3",
+      "bytes": 4290284,
+      "seconds": 536.19,
+      "published": "2026-07-07T19:01:47+00:00",
+      "guid": "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260707190103.bdb9adadb6.82ff4c2b@mail172.sea51.mcsv.net>#1ef1d2",
+      "stories": [
+        {
+          "headline": "\u2018My Mayor Muslim, My Bagel\u2019s Jewish\u2019: Who\u2019s Behind the Knicks Chant Uniting New York?",
+          "outlet": "The Guardian",
+          "url": "https://www.nytimes.com/2026/06/22/style/great-nosh-jewish-food-festival-governors-island.html?unlocked_article_code=1.v1A.swBD.Cwu-usBsp_ze&smid=url-share&mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Where True Bagel Aficionados Unite",
+          "outlet": "New York Times",
+          "url": "https://www.nytimes.com/2026/06/22/style/great-nosh-jewish-food-festival-governors-island.html?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Is Chicago Suddenly a Bagel Town? The Heated Rivalry Between Indie Shops and Big Bagel",
+          "outlet": "Chicago Sun Times",
+          "url": "https://chicago.suntimes.com/food-drink/2026/06/03/popup-bagels-chicago-rosca-local-bagel-shops?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Jalen Brunson\u2019s Bodega Breakfast Starts New Egg and Cheese Trend",
+          "outlet": "NY Post",
+          "url": "https://nypost.com/2026/06/16/sports/jalen-brunsons-bodega-order-starts-new-egg-and-cheese-trend/?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Are You Ready for the Bagel Revolution?",
+          "outlet": "The Jewish Table",
+          "url": "https://thejewishtable.substack.com/p/are-you-ready-for-the-bagel-revolution?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Cancer-Linked Chemical in Bagel Dough May Be Banned in N.J., Shop Owners Weigh In",
+          "outlet": "NJ.com",
+          "url": "https://www.nj.com/food/2026/07/nj-may-soon-ban-bromated-flour-pizza-and-bagel-shops-say-they-dont-kneed-it.html?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Why Hudson Valley Residents Care So Much About Bagels",
+          "outlet": "Chronogram",
+          "url": "https://www.chronogram.com/food-drink/why-hudson-valley-readers-care-so-much-about-bagels/?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "This Bagel Shop Used ChatGPT for a Father\u2019s Day Promotion. Then It Got Roasted Online",
+          "outlet": "Washingtonian",
+          "url": "https://washingtonian.com/2026/06/26/this-bagel-shop-used-chatgpt-for-a-fathers-day-promotion-then-it-got-roasted-online/?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "People Are Running Store-Bought Bagels Under Water\u2014Here\u2019s Why",
+          "outlet": "MSN",
+          "url": "https://bagelup.us7.list-manage.com/track/click?u=dfd960e27f30c5a0669dd23b1&id=a5fe2b80bd&e=c0a02645ca"
+        },
+        {
+          "headline": "I Tried 6 Cream Cheeses and Only 1 Is Worthy of Your Bagel",
+          "outlet": "All Recipes",
+          "url": "https://www.allrecipes.com/cream-cheese-taste-test-11973288?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Popular bagel chain plans to open more than 300 new stores by 2030",
+          "outlet": "MLive",
+          "url": "https://www.mlive.com/business/2026/06/popular-bagel-chain-plans-to-open-more-than-300-new-stores-by-2030.html?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Try As It Might, the Bagel Can\u2019t be Divorced From its Jewishness",
+          "outlet": "It\u2019s A Shanda",
+          "url": "https://itsashanda.substack.com/p/bagels-jewish-history-westmans?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "There\u2019s a bagel boom happening in Bethesda",
+          "outlet": "Bethesda Magazine",
+          "url": "https://pdx.eater.com/dining-out/108755/portland-bagel-shop-trend-pipsqueak-red-hen-bagelry?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "N.J. bagel turf war: Local shop salty over trendy NYC spot opening next door",
+          "outlet": "NJ.com",
+          "url": "https://www.nj.com/food/2026/06/nj-bagel-turf-war-local-shops-salty-over-trendy-nyc-spot-opening-nearby.html?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "National foodie program to profile Eugene bagel shop",
+          "outlet": "KLCC",
+          "url": "https://www.klcc.org/arts-culture/2026-07-01/eugene-lox-stocks-bagels-americas-best-restaurants?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Report: Egg Police Shut Down Bagel Production / Boichik Bagels may have found a solution to its egg bagel crisis",
+          "outlet": "Wall Street Journal / SF Gate",
+          "url": "https://www.sfgate.com/food/article/boichik-bagels-just-eggs-22326995.php?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Worth Going Broke?: Millennial bagel spot",
+          "outlet": "The Tufts Daily",
+          "url": "https://www.tuftsdaily.com/article/2026/04/worth-going-broke-millennial-bagel-spot?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Jersey Eats podcast finds the best bagels in North Jersey",
+          "outlet": "North Jersey",
+          "url": "https://www.northjersey.com/story/entertainment/dining/2026/07/02/best-nj-bagels-jersey-eats-podcast/90757780007/?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Inside the \u2018go-to\u2019 Nottingham bagel shop aiming to become part of your weekly routine",
+          "outlet": "Marketing Nottingham",
+          "url": "https://marketingnottingham.uk/inside-the-go-to-nottingham-bagel-shop-aiming-to-become-part-of-your-weekly-routine/?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Nico\u2019s Bagels and Brunch Arrives in Baltimore",
+          "outlet": "",
+          "url": "https://www.sevendaysvt.com/food-drink/foodnews/feldmans-bagels-closes-abruptly-in-burlington-and-st-albans/?mc_cid=bdb9adadb6&mc_eid=c0a02645ca"
+        }
+      ]
+    },
     {
       "title": "China Bagelmaxxing and Global Bagel News",
       "description": "Ben and Maya dive into PopUp Bagels' massive expansion and unique retail model, a viral trend in Beijing, sourdough innovations sweeping BagelFest, and an active hate crime investigation at a beloved Toronto bakery.",
