@@ -25,10 +25,30 @@
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260610150045.47cada20ab.d707b59c@mail37.suw151.rsgsv.net>",
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260622200043.31534357ed.5a351cee@mail172.sea51.mcsv.net>",
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260623180023.e05825a025.eaf824c2@mail172.sea51.mcsv.net>",
-    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260707190103.bdb9adadb6.82ff4c2b@mail172.sea51.mcsv.net>"
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260707190103.bdb9adadb6.82ff4c2b@mail172.sea51.mcsv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260522212715.716a55ea4e.b633cc5b@mail64.suw11.mcdlv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260526170056.fc8fb15d33.2b0e4ad0@mail172.sea51.mcsv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260527140042.5ea765cdd2.f7b37fd3@mail37.suw151.rsgsv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260529212912.0f1653528e.a20bd145@mail64.suw11.mcdlv.net>"
   ],
   "failures": {},
   "episodes": [
+    {
+      "title": "The Definitive 18 Best Bagels in NYC",
+      "description": "Ben and Maya break down Sam Silverman's newly refined ranking of New York City's top bagel makers, exploring the clash between high-volume tradition and modern production models.",
+      "file": "2026-05-22-the-definitive-18-best-bagels-in-nyc-1ef1d2.mp3",
+      "bytes": 1406252,
+      "seconds": 175.7,
+      "published": "2026-05-22T21:27:20+00:00",
+      "guid": "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260522212715.716a55ea4e.b633cc5b@mail64.suw11.mcdlv.net>#1ef1d2",
+      "stories": [
+        {
+          "headline": "Definitive Top 18 Shops in NYC Bagel Guide",
+          "outlet": "BagelUp",
+          "url": "https://www.bagelup.com/18-best-bagels-in-nyc?mc_cid=716a55ea4e&mc_eid=c0a02645ca"
+        }
+      ]
+    },
     {
       "title": "The Bagel Boom, Cultural Identity, and Industry News",
       "description": "Ben and Maya kick off the episode exploring bagel culture debates, paywalled aficionado sightings, and the big-money invasion facing Chicago's independent bagel makers.",
