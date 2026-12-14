@@ -701,6 +701,7 @@ def write_feed(state):
     <atom:link href="{x(base + 'feed.xml')}" rel="self" type="application/rss+xml"/>
     <description>{x(CFG['show_description'])}</description>
     <language>en-us</language>
+    <lastBuildDate>{email.utils.format_datetime(dt.datetime.now(dt.timezone.utc))}</lastBuildDate>
     <itunes:author>{x(CFG['show_title'])}</itunes:author>
     <itunes:image href="{x(base + 'cover.jpg')}"/>
     <image><url>{x(base + 'cover.jpg')}</url><title>{x(CFG['show_title'])}</title><link>{x(base)}</link></image>
@@ -798,12 +799,13 @@ def make_episode(msg, subject, script, stories_meta, episode_title, no_audio=Fal
     seconds = encode_mp3(pcm, EPISODES / fname)
     log(f"  audio: {fmt_duration(seconds)}")
     return {
-        "title": script.get("title") or episode_title or subject,
+        "title": f"{when:%b} {when.day}: " + (script.get("title") or episode_title or subject),
         "description": script.get("description", ""),
         "file": fname,
         "bytes": (EPISODES / fname).stat().st_size,
         "seconds": seconds,
-        "published": when.isoformat(),
+        "published": dt.datetime.now(dt.timezone.utc).isoformat(),  # when the episode was made, so apps show it as new
+        "newsletter_date": when.isoformat(),
         "guid": f"{(msg.get('Message-ID') or '').strip()}#{tag}",
         "stories": stories_meta,
     }
