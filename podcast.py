@@ -799,13 +799,12 @@ def make_episode(msg, subject, script, stories_meta, episode_title, no_audio=Fal
     seconds = encode_mp3(pcm, EPISODES / fname)
     log(f"  audio: {fmt_duration(seconds)}")
     return {
-        "title": f"{when:%b} {when.day}: " + (script.get("title") or episode_title or subject),
+        "title": script.get("title") or episode_title or subject,
         "description": script.get("description", ""),
         "file": fname,
         "bytes": (EPISODES / fname).stat().st_size,
         "seconds": seconds,
-        "published": dt.datetime.now(dt.timezone.utc).isoformat(),  # when the episode was made, so apps show it as new
-        "newsletter_date": when.isoformat(),
+        "published": when.isoformat(),  # the newsletter's date
         "guid": f"{(msg.get('Message-ID') or '').strip()}#{tag}",
         "stories": stories_meta,
     }
