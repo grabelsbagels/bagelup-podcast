@@ -31,7 +31,8 @@
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260527140042.5ea765cdd2.f7b37fd3@mail37.suw151.rsgsv.net>",
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260529212912.0f1653528e.a20bd145@mail64.suw11.mcdlv.net>",
     "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20260520212510.55c6ef0098.58c52b98@mail64.suw11.mcdlv.net>",
-    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20261221173236.d66639294b.0a9ad575@mail38.sea172.mcdlv.net>"
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20261221173236.d66639294b.0a9ad575@mail38.sea172.mcdlv.net>",
+    "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20261222180719.14a28ad273.838f1b55@mail55.atl18.mcdlv.net>"
   ],
   "failures": {},
   "episodes": [
@@ -626,6 +627,27 @@
           "headline": "Mad Dough Quickly Builds a Following as New Chelsea Bagel Hot Spot",
           "outlet": "",
           "url": "https://www.otdowntown.com/news/mad-dough-new-bagel-hot-spot-in-chelsea-quickly-builds-a-following-CA6435576?mc_cid=9c504ffe11&mc_eid=c0a02645ca"
+        }
+      ]
+    },
+    {
+      "title": "EF Student Trips Add Bagel Making & Tbilisi Gets Its First Bagel Shop",
+      "description": "EF Explore America teams up with BagelUp to bring hands-on bagel baking into student NYC itineraries. Plus, how a New York training tour helped launch the very first bagel shop in Tbilisi, Georgia.",
+      "file": "2026-12-22-ef-student-trips-add-bagel-making-tbilisi-gets-its-1ef1d2.mp3",
+      "bytes": 1276076,
+      "seconds": 159.41,
+      "published": "2026-12-22T18:08:53+00:00",
+      "guid": "<dfd960e27f30c5a0669dd23b1.c0a02645ca.20261222180719.14a28ad273.838f1b55@mail55.atl18.mcdlv.net>#1ef1d2",
+      "stories": [
+        {
+          "headline": "EF Student Trips Now Include A Bagel Baking Class",
+          "outlet": "EF Explore America",
+          "url": "https://www.bagelup.com/news/ksvpgjwr9iabtolickx33652beueot?mc_cid=14a28ad273&mc_eid=c0a02645ca"
+        },
+        {
+          "headline": "Tbilisi's First Bagel Shop Opens After Founders Attend New York Training",
+          "outlet": "Bagels & More",
+          "url": "https://www.instagram.com/accounts/login/?next=https%3A%2F%2Fwww.instagram.com%2Fbagels_more%2F%3Fmc_cid%3D14a28ad273%26mc_eid%3Dc0a02645ca&is_from_rle"
         }
       ]
     }
